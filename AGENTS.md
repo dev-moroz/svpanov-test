@@ -21,39 +21,60 @@ The user is the manager: approves the stage spec, reviews the result of a step (
 
 <!-- workflow:start -->
 ## Project
-**not decided** — what the project is, why it exists, what the user wants to learn in it.
+Test assignment for the svpanov.ru studio, due 2026-12-15: "Profit X-ray". An entrepreneur answers 8 questions and
+sees the monthly revenue lost across the studio's five foundations, an AI action plan and a shareable result.
+Full brief: `docs/BRIEF.md`. Goal: ship the assignment; no separate learning goal.
 
 ## Agent models
-- Subagents set no `model` in `.opencode/agents/*.md`: they inherit the session model and variant.
+- Subagents set no `model` (`.opencode/agents/*.md`, `.claude/agents/*.md`): they inherit the session model and variant.
+- Claude Code: the roles live in `.claude/agents/*.md` (copies of `.agents/agents/`), invoked with the Agent tool;
+  `reviewer` is limited to Read, Grep, Glob.
 - Escalate to `#max` for genuinely hard work only; the subagents follow.
 
 ## Languages
 - Communication: Russian
-- Code, comments, tests, default UI: English
+- Code, comments, tests: English
+- UI: Russian (Russian-speaking audience)
 - README.md: Russian
 
 ## Stack
-**not decided** — languages, frameworks, key libraries, build output.
+- Next.js 15 (App Router), React 19, TypeScript (strict)
+- Tailwind CSS 4, shadcn/ui, Lucide icons; dark theme only, tokens from the studio's site
+  (`#151210`, `#ff7900`, `#f7f4f0`, `#bfb0a3`, `#3a302a`, Inter)
+- Zod for URL params and the `/api/plan` body
+- Server: route handlers only, `/api/plan` (DeepSeek, OpenAI-compatible `/chat/completions`) and `/api/og`; no database
+- Vitest + React Testing Library (jsdom)
+- Hosting: Vercel Hobby
 
 ## Test commands
-**not decided**
+- `npm test` (`vitest run`)
 
 ## Quality check
-**not decided** — the full command chain (types, lint, build).
+- `npx tsc --noEmit && npm run lint && npm run build`
 
 ## Test paths
-**not decided** — globs for the unit and integration tests.
+- `src/**/*.test.ts`
+- `src/**/*.test.tsx`
+- `tests/**`
 
 ## UI and screenshots
-- UI: **not decided**
-- Screenshot tests: **not decided** — yes/no; if yes, the one environment where baselines are written and checked, and their folder.
+- UI: Yes (shadcn/ui + Tailwind CSS)
+- Screenshot tests: No (RTL component tests + manual browser check)
 
 ## Without TDD
-**not decided** — part → its replacing check (e.g. `Dockerfile` → `docker build` + container smoke check).
+- Scaffold and config (Next, Tailwind, ESLint, Vitest, shadcn) → quality check
+- `/api/og` image → manual check: it renders, Cyrillic and `₽` are visible
+- Vercel deploy → manual smoke check of the public URL
+- `README.md` → review
 
 ## Conventions and security
-- Authorship & comments: Never mention AI, LLMs, models, or assistant tools in code comments, documentation, or commit messages (no `Co-Authored-By` trailers).
-- **not decided** — routing, data flow, client persistence, validation, counted labels, secrets: only what the new project needs.
+- Authorship & comments: Never mention AI, LLMs, models, or assistant tools in code comments, documentation,
+  or commit messages (no `Co-Authored-By` trailers).
+- Secrets: `LLM_API_KEY` is server-only; `.env*` is never committed. A user's own key lives only in their
+  `localStorage`, is sent per request and is never stored or logged on the server. The Anthropic key is not used.
+- Calculation: pure functions in `src/lib`, no AI, covered by unit tests.
+- UI copy: Russian strings live in one module, not as literals in components; tests import the same module.
+- The `prototype` branch is a reference for specs only; its code is not copied outside a planned step.
 
 ## Design-session questions (from retrospectives)
 - A screen that merges remote and local data states in its spec the order, the dedupe key, and what happens when one source fails.
