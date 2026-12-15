@@ -165,11 +165,14 @@ export function analyze(a: Answers): Report {
   return { niche: n, revenue, leaks, total: leaks.reduce((s, l) => s + l.monthly, 0) };
 }
 
+/** The three levers the what-if simulator changes */
+export type SimInput = Pick<Answers, "repeat" | "referral" | "attach">;
+
 /**
  * Monthly revenue for the what-if simulator. Higher referrals add new clients
  * relative to the base answers `base`.
  */
-export function simulateRevenue(base: Answers, sim: Pick<Answers, "repeat" | "referral" | "attach">): number {
+export function simulateRevenue(base: Answers, sim: SimInput): number {
   const n = getNiche(base.niche);
   const clients = base.clients * (1 + Math.max(-1, sim.referral - base.referral));
   const visits = clients * (1 + sim.repeat * (n.visitsPerYear - 1) * RETENTION);

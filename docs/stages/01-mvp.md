@@ -122,7 +122,7 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
   - Scenario: picking a niche sets clients/check defaults; chips fill the field; steps 4–6 accept 0–10 only, "Далее"
     disabled otherwise; "назад" keeps the earlier answers.
   - Scenario: progress shows "N / 8"; no horizontal scroll at 390px; desktop start is two columns (manual).
-- [ ] **1.4 Result screen** — `/r` page, hero, foundations, simulator, "Скоро" card, restart, disclaimer. RTL tests
+- [x] **1.4 Result screen** — done. `/r` page, hero, foundations, simulator, "Скоро" card, restart, disclaimer. RTL tests
   + manual browser check.
   - Scenario: given a query, the hero total, the year and the % match the model; foundations are in model order,
     the first is "главная утечка" and expanded with 2 actions and the catalog link.
@@ -166,3 +166,5 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 - decided: the questionnaire card is max ~720px on desktop, not ~560px — 560 looked too narrow in the browser check (user, 1.3).
 - decided: the start screen has no bullet list from the prototype and keeps the preview caption "Пример результата для салона красоты" — copy not requested (1.3).
 - decided: re-picking a different niche resets clients/check to its defaults, the same niche keeps edits; steps 4–6 start at 3/1/1 (1.3).
+- decided: simulator sliders are native `<input type="range">` 0–100, step 5; foundation cards toggle independently, the first is open by default; no count-up animation (1.4).
+- decided: the "сбросить" button shows only while the gain is above 0 (frozen test); not decided: show it whenever sliders differ from the answers (1.4).
