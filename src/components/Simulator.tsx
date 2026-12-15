@@ -25,11 +25,11 @@ export function Simulator({ answers, niche }: { answers: Answers; niche: Niche }
   };
 
   return (
-    <section>
+    <section className="flex h-full flex-col">
       <p className="text-sm font-medium tracking-widest text-primary uppercase">{R.simKicker}</p>
       <h2 className="mt-2 text-2xl font-bold text-foreground lg:text-3xl">{R.simTitle}</h2>
-      <div className="mt-6 rounded-3xl border bg-card p-5">
-        <div className="flex flex-col gap-6">
+      <div className="mt-6 flex flex-1 flex-col rounded-3xl border bg-card p-4">
+        <div className="flex flex-col gap-3.5">
           {KEYS.map((k) => {
             const id = `lever-${k}`;
             return (
@@ -56,7 +56,7 @@ export function Simulator({ answers, niche }: { answers: Answers; niche: Niche }
             );
           })}
         </div>
-        <div className="mt-6 flex items-end justify-between gap-4 border-t pt-5">
+        <div className="mt-auto flex items-end justify-between gap-4 border-t pt-3">
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">{R.gainLabel}</p>
             <div aria-live="polite">

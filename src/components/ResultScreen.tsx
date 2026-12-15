@@ -4,7 +4,6 @@ import { analyze, type Answers } from "@/lib/model";
 import { AiPlan } from "./AiPlan";
 import { Foundations } from "./Foundations";
 import { Hero } from "./Hero";
-import { ShareCard } from "./ShareCard";
 import { Simulator } from "./Simulator";
 
 const R = copy.result;
@@ -12,20 +11,17 @@ const R = copy.result;
 export function ResultScreen({ answers }: { answers: Answers }) {
   const report = analyze(answers);
   return (
-    <main className="mx-auto flex w-full max-w-[1100px] flex-col gap-12 px-4 py-8 lg:py-12">
-      <div className="grid min-w-0 gap-12 lg:grid-cols-3 lg:items-start lg:gap-10">
-        <div data-testid="main-column" className="flex min-w-0 flex-col gap-12 lg:col-span-2">
-          <Hero report={report} />
+    <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-9 px-4 py-8 lg:px-8 lg:py-12">
+      <Hero report={report} />
+      <div className="mb-3 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-stretch lg:gap-6">
+        <div data-testid="main-column" className="flex min-w-0 flex-col">
           <Foundations leaks={report.leaks} />
         </div>
-        <div data-testid="side-column" className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <div className="flex min-w-0 flex-col gap-6">
-            <Simulator answers={answers} niche={report.niche} />
-            <AiPlan answers={answers} />
-          </div>
+        <div data-testid="side-column" className="flex min-w-0 flex-col">
+          <Simulator answers={answers} niche={report.niche} />
         </div>
       </div>
-      <ShareCard total={report.total} />
+      <AiPlan answers={answers} />
       <section className="rounded-3xl border bg-card p-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">

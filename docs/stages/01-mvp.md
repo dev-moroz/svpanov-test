@@ -193,3 +193,5 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 ## Requested, moved
 - The AI plan becomes a wide central block with a big button and a CTA under it (requested 2026-12-15, after the
   live AI check) → [docs/stages/02-plan-block.md](02-plan-block.md).
+- The ready-to-client message is removed from the plan in stage 02 (2026-12-15): the model invented a client name
+  ("Анна") and a business name ("[Название]"), and the questionnaire has no field to supply either.

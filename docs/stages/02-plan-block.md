@@ -50,7 +50,7 @@ plan itself renders in large blocks, and a CTA to the studio sits under it.
 - One card, full width, `rounded-3xl border bg-card p-6 lg:p-8`. Rows top to bottom: the head, the plan content
   (success only), the CTA (success only), the share strip (always).
 - Idle head: a grid `lg:grid-cols-[2fr_1fr]`. Left, the pitch: kicker "ИИ-разбор", title "Персональный план на
-  неделю", the lead, three chips. Right, the action panel: `rounded-2xl`, a weak primary tint and border
+  неделю", the lead, two chips. Right, the action panel: `rounded-2xl`, a weak primary tint and border
   (`border-primary/20`, `bg-primary/5`), `p-6`, stretched to the row height, its content centred vertically — the big
   primary button "Составить план" at full panel width and the own-key toggle centred under it. On mobile (<1024) the
   grid stacks: pitch, chips, panel with a full-width button.
@@ -66,8 +66,8 @@ plan itself renders in large blocks, and a CTA to the studio sits under it.
   typed; after a 402 the panel cannot be collapsed (1.5.1 stays in force).
 - Success: the pitch and the action panel are replaced by the static head "Ваш план на неделю" (one column), and
   below the head come the AI summary, three action cards in a grid (3 columns on desktop, 1 on mobile; foundation
-  eyebrow, title, how, effect in ₽), the message block with the label "Готовое сообщение клиентам" and
-  "Скопировать" (2 s "Скопировано"), then the CTA, then the share strip.
+  eyebrow, title, how, effect in ₽), then the CTA, then the share strip. There is no ready-message block and no
+  "Скопировать": the model cannot fill a client name or a business name the questionnaire never asks for.
 - After success there is no request button and no key toggle: the plan is not regenerated on the same screen.
 - The plan is still requested only by the button (1.5 stays in force).
 
@@ -84,20 +84,21 @@ New or changed strings, all in `src/lib/copy.ts`:
 - Hero: `heroLead` / `heroUnit` stay; `yearLabel` ("За год") and `shareLabel` ("К текущей выручке") become the
   small labels of the two figures, the values come from the model. No new hero strings.
 - `plan.kicker` "ИИ-разбор"; `plan.teaserTitle` "Персональный план на неделю"; `plan.teaserLead` "Нейросеть
-  посмотрит на ваши цифры и нишу, предложит 3 конкретных действия с оценкой эффекта в рублях и напишет готовое
-  сообщение для клиентов."; `plan.chips` ["3 шага под вашу нишу", "эффект в рублях", "сообщение клиентам"];
-  `plan.resultTitle` "Ваш план на неделю"; `plan.messageLabel` "Готовое сообщение клиентам".
+  посмотрит на ваши цифры и нишу и предложит 3 конкретных действия с оценкой эффекта в рублях."; `plan.chips`
+  ["3 шага под вашу нишу", "эффект в рублях"]; `plan.resultTitle` "Ваш план на неделю".
 - `plan.cta` { `kicker` "Следующий шаг", `title` "План есть — поможем его внедрить", `text` as above,
   `button` "Обсудить план со студией ↗" }.
 - `plan.shareHint` "Поделитесь результатом с партнёром или коллегой" (the share strip text).
-- Removed: `plan.title` "План действий от ИИ".
+- Removed: `plan.title` "План действий от ИИ", `plan.messageLabel`, `plan.copy`, `plan.copied`.
 - `STUDIO_URL = "https://svpanov.ru/"` in `src/lib/tips.ts` next to `CATALOG_URL`.
 - `buttons.large` (`px-8 py-4 text-base`) in `src/lib/ui.ts` for the plan button and the CTA link.
 
 ## Data and server
-No changes to the model, `Answers`, the query, `/api/plan`, `/api/og`, the free-run counter or the own key.
-`AiPlan` gets one new prop, `total`, to pass to the share card it now renders; `ResultScreen` no longer renders
-`ShareCard` on its own.
+No changes to the model, `Answers`, the query, `/api/og`, the free-run counter or the own key. `/api/plan` loses
+the ready-to-client message: the prompt asks for the summary and three actions only, `Plan` and `parsePlan` in
+`src/lib/plan.ts` drop the field, the response carries no `message`; covered by `plan.test.ts` and
+`api/plan/route.test.ts`. `AiPlan` gets one new prop, `total`, to pass to the share card it now renders;
+`ResultScreen` no longer renders `ShareCard` on its own.
 
 ## Out of scope
 - The questionnaire, the model, the plan API, the OG image, the share logic.
@@ -106,7 +107,7 @@ No changes to the model, `Answers`, the query, `/api/plan`, `/api/og`, the free-
 - Screenshot tests: the visuals are checked by eye against the mockups at the step reports.
 
 ## Plan
-- [ ] **2.1 Wide layout and compact foundations** — `ResultScreen.tsx`, `Hero.tsx`, `Foundations.tsx`,
+- [x] **2.1 Wide layout and compact foundations** — `ResultScreen.tsx`, `Hero.tsx`, `Foundations.tsx`,
   `Simulator.tsx`, tests `Foundations.test.tsx` (new), `ResultScreen.test.tsx`, `Hero` expectations inside them.
   Manual browser check at 1440, 1280 and 390 against the mockups.
   - Scenario: default — five foundations in model order, the main leak carries the badge and is expanded with the
@@ -116,14 +117,16 @@ No changes to the model, `Answers`, the query, `/api/plan`, `/api/og`, the free-
     foundation collapses it into a compact tile again; `aria-expanded` follows the state.
   - Scenario (manual): 1440, 1280 and 390 match `02-desktop*.png` / `02-mobile*.png`; the calculator starts level
     with the foundations heading and its bottom border lands on the line of the four tiles; no horizontal scroll.
-- [ ] **2.2 The plan block** — `AiPlan.tsx`, `ShareCard.tsx` (placement), `copy.ts`, `ui.ts`, tests
-  `AiPlan.test.tsx`, `ShareCard.test.tsx`.
-  - Scenario: idle — kicker, title, lead, three chips on the left; the big button and the key toggle in the action
+- [ ] **2.2 The plan block** — `AiPlan.tsx`, `ShareCard.tsx` (placement), `copy.ts`, `ui.ts`, `plan.ts`,
+  `api/plan/route.ts`, tests `AiPlan.test.tsx`, `ShareCard.test.tsx`, `plan.test.ts`, `api/plan/route.test.ts`.
+  - Scenario: idle — kicker, title, lead, two chips on the left; the big button and the key toggle in the action
     panel on the right; the share strip (hint and both buttons) renders in the same card; the button sends exactly
     one request; while loading the button is disabled and the status line is visible.
   - Scenario: success — the pitch and the action panel are gone; the static title and the share strip stay, the
-    summary, three action cards with foundation, title, how and effect, the message and "Скопировать" are visible;
-    copying changes the label for 2 s; the request button and the key toggle are gone.
+    summary and three action cards with foundation, title, how and effect are visible; there is no ready-message
+    block and no "Скопировать"; the request button and the key toggle are gone.
+  - Scenario: the plan payload has no `message` — the prompt asks for the summary and three actions, `parsePlan`
+    accepts a body without `message` and the route returns no `message` to the client.
   - Scenario: failure — the error message and "Повторить" appear and the retry sends a second request; a 402 opens
     the own-key panel, keeps the button disabled without a key and hides "Скрыть".
 - [ ] **2.3 CTA under the plan** — `AiPlan.tsx`, `copy.ts`, `tips.ts`, tests `AiPlan.test.tsx`.
@@ -161,3 +164,18 @@ No changes to the model, `Answers`, the query, `/api/plan`, `/api/og`, the free-
 - decided: the CTA appears only after a successful plan — it is the next step for someone who already has a plan.
 - decided: the mobile order equals the desktop DOM order — one markup, no duplicated layouts.
 - decided: `STUDIO_URL` lives in `src/lib/tips.ts` next to `CATALOG_URL` — both are outbound studio links.
+- decided: the ready-to-client message leaves the plan (2026-12-15) — the model invented a client name and a
+  business name the questionnaire never collects, so the block read as unfinished; the summary and three actions
+  stay, and `/api/plan` no longer returns the field (user).
+- decided: two chips instead of three (2026-12-15) — the third chip described the removed message; no replacement
+  claim is invented (follows from the removal).
+- decided: default open = `mainLeak` id, none when every leak is zero — the spec says "the main leak is expanded by
+  default".
+- decided: the expanded card's head is a button, clicking it collapses the card — the same pattern as a tile.
+- decided: the open card stands above the tile row (`order-first`, DOM order kept) — in DOM order it split the four
+  tiles into two rows with empty cells (review, 2026-12-15).
+- decided: `AiPlan` keeps its stage 01 markup in 2.1 and only moves full width — its rework is 2.2, a smaller diff
+  per step. `ShareCard` leaves the page in 2.1; the component and its tests stay until 2.2 puts the share strip into
+  the plan card.
+- decided: the hero total is 80px on desktop and 52px on mobile, the lead and the unit 20px — the accepted mockup;
+  the earlier decision line still said 72px.
