@@ -194,6 +194,67 @@ describe("AiPlan own key", () => {
     expect(keyInput()).toHaveValue("sk-saved");
   });
 
+  it("cannot be collapsed on 402, stays disabled, and shows the hide control again with the plan", async () => {
+    postHandler = (init) => {
+      const body = JSON.parse(init.body as string);
+      return body.ownKey ? ok() : json(402, { error: "no-key", freeLeft: 0 });
+    };
+    const user = userEvent.setup();
+    render(<AiPlan answers={answers} />);
+    await user.click(button());
+    await screen.findByText(P.noKeyHint);
+    expect(keyInput()).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: P.ownKeyHide })).toBeNull();
+    expect(button()).toBeDisabled();
+    expect(posts()).toHaveLength(1);
+
+    await user.type(keyInput()!, "sk-mine");
+    expect(button()).toBeEnabled();
+    await user.click(button());
+    expect(await screen.findByText(plan.summary)).toBeInTheDocument();
+    expect(postBody(1)).toEqual({ answers, ownKey: "sk-mine" });
+    expect(screen.queryByText(P.noKeyHint)).toBeNull();
+    expect(screen.getByRole("button", { name: P.ownKeyHide })).toBeInTheDocument();
+  });
+
+  it("stays disabled after a 402 panel with a whitespace-only key", async () => {
+    postHandler = () => json(402, { error: "no-key", freeLeft: 0 });
+    const user = userEvent.setup();
+    render(<AiPlan answers={answers} />);
+    await user.click(button());
+    await screen.findByText(P.noKeyHint);
+    await user.type(keyInput()!, "   ");
+    expect(button()).toBeDisabled();
+    expect(posts()).toHaveLength(1);
+  });
+
+  it("renders the hide control in a panel opened by the toggle without a 402", async () => {
+    const user = userEvent.setup();
+    render(<AiPlan answers={answers} />);
+    await user.click(screen.getByText(P.ownKeyToggle));
+    expect(screen.getByRole("button", { name: P.ownKeyHide })).toBeInTheDocument();
+  });
+
+  it("disables the plan button for an empty panel and after clearing the typed key", async () => {
+    const user = userEvent.setup();
+    render(<AiPlan answers={answers} />);
+    expect(button()).toBeEnabled();
+    await user.click(screen.getByText(P.ownKeyToggle));
+    expect(button()).toBeDisabled();
+    await user.type(keyInput()!, "sk-typed");
+    expect(button()).toBeEnabled();
+    await user.clear(keyInput()!);
+    expect(button()).toBeDisabled();
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("keeps the plan button enabled when a saved key exists and the panel is closed", () => {
+    localStorage.setItem(KEY_STORAGE, "sk-saved");
+    render(<AiPlan answers={answers} />);
+    expect(keyInput()).toBeNull();
+    expect(button()).toBeEnabled();
+  });
+
   it("never renders the key as text outside the input", async () => {
     localStorage.setItem(KEY_STORAGE, "sk-saved-visible-check");
     const user = userEvent.setup();

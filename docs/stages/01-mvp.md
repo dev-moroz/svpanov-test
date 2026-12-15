@@ -135,6 +135,11 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
     through with that key and the counter does not change; the key never appears in the response or logs.
   - Scenario: upstream 401 / 5xx / timeout / invalid JSON → 401 / 502 / 504 / 502 with a message; the block shows
     the error and "Повторить", the built-in tips stay.
+- [x] **1.5.1 Own-key gate** — done (requested after 1.5). `src/components/AiPlan.tsx`, component tests.
+  - Scenario: after a 402 the own-key panel opens and cannot be collapsed ("Скрыть" is not rendered), the hint stays
+    and the plan button is disabled; typing a key enables it and the plan loads, then "Скрыть" comes back.
+  - Scenario: a whitespace-only key keeps the button disabled after a 402 and sends no request; an empty panel opened
+    by the toggle disables the button and clearing the key disables it again; a saved key keeps it enabled.
 - [ ] **1.6 Share, OG, deploy, README** — share buttons (RTL tests), `/r` metadata and `/api/og` (manual: renders,
   Cyrillic and `₽` visible), Vercel deploy (manual smoke of the public URL), `README.md` in Russian (review).
   - Scenario: "Отправить в Telegram" opens the `t.me/share/url` link with the invite; "Поделиться результатом" uses
@@ -155,6 +160,10 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
   real cap (user).
 - decided: UI Russian, hosting Vercel Hobby — `AGENTS.md`.
 - decided: an invalid `/r` redirects to `/` — the result is fully derived from the URL, there is nothing else to show.
+- decided: after a 402 the own-key panel cannot be collapsed — "Скрыть" is not rendered until a key is entered and the
+  plan loads, otherwise the user is left with a disabled button whose only way in is the toggle (user).
+- decided: the plan button stays disabled without a key after a 402 even if the panel is somehow closed — `noKey` is a
+  second condition next to `keyOpen`, a guard rather than the main rule (1.5.1).
 - decided: the Telegram invite links to `/`, not to the user's result — the friend should take their own X-ray;
   the own result is shared by the second button.
 - decided: the model formulas and constants are taken from the prototype unchanged — the brief marks them as checked

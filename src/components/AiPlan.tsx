@@ -92,7 +92,7 @@ export function AiPlan({ answers }: { answers: Answers }) {
     <section className="min-w-0 rounded-3xl border bg-card p-6">
       <h2 className="text-xl font-bold text-foreground">{P.title}</h2>
       <button type="button" onClick={request}
-        disabled={loading || (keyOpen && !ownKey.trim())}
+        disabled={loading || ((keyOpen || noKey) && !ownKey.trim())}
         className={`${primaryButton} mt-4 w-full`}>
         {P.button}
       </button>
@@ -123,13 +123,15 @@ export function AiPlan({ answers }: { answers: Answers }) {
               onChange={(e) => setOwnKey(e.target.value)}
               className="w-full min-w-0 rounded-xl border bg-background px-3 py-2 text-foreground"
             />
-            <button
-              type="button"
-              onClick={() => setKeyOpen(false)}
-              className="self-start text-sm text-muted-foreground hover:underline"
-            >
-              {P.ownKeyHide}
-            </button>
+            {!noKey && (
+              <button
+                type="button"
+                onClick={() => setKeyOpen(false)}
+                className="self-start text-sm text-muted-foreground hover:underline"
+              >
+                {P.ownKeyHide}
+              </button>
+            )}
             <p className="text-xs break-words text-muted-foreground">{P.ownKeyNote}</p>
             <p className="text-xs break-words text-muted-foreground">{P.ownKeyProvider}</p>
           </div>
