@@ -4,6 +4,7 @@ import { analyze, type Answers } from "@/lib/model";
 import { AiPlan } from "./AiPlan";
 import { Foundations } from "./Foundations";
 import { Hero } from "./Hero";
+import { ShareCard } from "./ShareCard";
 import { Simulator } from "./Simulator";
 
 const R = copy.result;
@@ -24,6 +25,7 @@ export function ResultScreen({ answers }: { answers: Answers }) {
           </div>
         </div>
       </div>
+      <ShareCard total={report.total} />
       <section className="rounded-3xl border bg-card p-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">

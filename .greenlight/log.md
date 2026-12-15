@@ -8,3 +8,8 @@
 2026-12-15 | 1.5 | commit | rounds: plan 1, tests 2, result 3
 2026-12-15 | 1.5.1 | report | remark | "Скрыть" остаётся доступной при 402 — по просьбе пользователя поле больше не сворачивается
 2026-12-15 | 1.5.1 | commit | rounds: plan 1, tests 1, result 2
+2026-12-15 | 1.6 | stop | stop | deploy needs Vercel+GitHub access (no CLI, no auth): the user links the repo in Vercel himself
+2026-12-15 | 1.6 | review | process | 5 must-fix items from the reviewer: copy strings out of the OG route, zero-leak case, metadataBase robustness, shared button classes, env comment language
+2026-12-15 | 1.6 | quick-fix | quick-fix | wrong default model id deepseek-v4.1-flash -> deepseek-flash, upstream 402 gets its own balance message + dev log
+2026-12-15 | 1.6 | quick-fix | stop | upstream JSON was truncated: deepseek-flash thinking mode is on by default, thinking disabled for the default provider + finish_reason logged
+2026-12-15 | 1.6 | commit | rounds: plan 1, tests 2, result 1

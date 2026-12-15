@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Рентген прибыли
 
-## Getting Started
+Инструмент для предпринимателя: 8 вопросов о бизнесе — и вы видите, сколько выручки недополучаете каждый месяц
+по пяти основам роста прибыли. В результате: расчёт утечек в рублях, симулятор «а что, если», план действий от ИИ
+и ссылка, которой можно поделиться (с картинкой-превью для мессенджеров).
 
-First, run the development server:
+Расчёт детерминированный: чистые функции, без ИИ. Нейросеть пишет только текстовый план действий.
+
+## Стек
+
+- Next.js 15 (App Router), React 19, TypeScript (strict)
+- Tailwind CSS 4, shadcn/ui, Lucide
+- Zod для параметров ссылки и тела `/api/plan`
+- Vitest + React Testing Library
+- Хостинг: Vercel
+
+## Запуск локально
 
 ```bash
+npm install
+cp .env.example .env.local   # заполните LLM_API_KEY, если нужен план от ИИ
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Переменные окружения
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Переменная | Назначение |
+| --- | --- |
+| `LLM_API_KEY` | Ключ провайдера для генерации плана. Только на сервере, в браузер не попадает. |
+| `LLM_BASE_URL` | Базовый адрес OpenAI-совместимого API (по умолчанию `https://api.deepseek.com`). |
+| `LLM_MODEL` | Имя модели для `/chat/completions`. |
+| `LLM_FREE_RUNS` | Сколько бесплатных генераций плана доступно посетителю до ввода своего ключа. |
+| `NEXT_PUBLIC_SITE_URL` | Публичный адрес сайта для абсолютных ссылок на `og:image`. Пусто — берутся переменные Vercel или `localhost`. |
 
-## Learn More
+## Скрипты
 
-To learn more about Next.js, take a look at the following resources:
+| Команда | Что делает |
+| --- | --- |
+| `npm run dev` | Дев-сервер |
+| `npm run build` | Продакшен-сборка |
+| `npm run start` | Запуск собранного приложения |
+| `npm run lint` | ESLint |
+| `npm test` | Тесты (Vitest) |
+| `npx tsc --noEmit` | Проверка типов |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Как считается результат
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Вся математика — чистые функции в `src/lib`, без обращений к сети и без ИИ, покрыты юнит-тестами:
 
-## Deploy on Vercel
+- `src/lib/model.ts` — ответы анкеты превращаются в выручку и пять утечек (уникальность, продуктовая линейка,
+  клиентский опыт, забота о клиенте, рекомендации и партнёрства). Сравниваем ответы с ориентирами ниши
+  и считаем только половину разрыва — оценка намеренно консервативная.
+- `src/lib/query.ts` — разбор и сборка ссылки с ответами: значения округляются и зажимаются в допустимый диапазон.
+- `src/lib/format.ts` — форматирование сумм и процентов.
+- `src/lib/copy.ts` — все тексты интерфейса.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Один и тот же расчёт используется и на странице результата, и в превью ссылки (`/api/og`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## План от ИИ
+
+`/api/plan` получает ответы анкеты и возвращает план действий текстом. Запрос уходит на OpenAI-совместимый
+`/chat/completions` с ключом из `LLM_API_KEY`. Если бесплатные запуски (`LLM_FREE_RUNS`) закончились, посетитель
+может ввести свой ключ: он хранится только в его `localStorage`, отправляется вместе с запросом и не сохраняется
+и не логируется на сервере.
+
+## Деплой
+
+1. Запушьте репозиторий на GitHub.
+2. Импортируйте репозиторий в Vercel.
+3. В настройках проекта задайте переменные окружения: `LLM_API_KEY` обязателен для `/api/plan`,
+   `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FREE_RUNS` и `NEXT_PUBLIC_SITE_URL` — по необходимости.
+4. Задеплойте. Картинка `/api/og` собирается на сервере, шрифты для неё попадают в функцию через
+   `outputFileTracingIncludes` в `next.config.ts`.

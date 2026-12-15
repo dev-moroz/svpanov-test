@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { copy } from "@/lib/copy";
 import type { Answers } from "@/lib/model";
 import { buildFacts } from "@/lib/plan";
 
@@ -115,7 +116,7 @@ describe("POST success", () => {
     expect(new Headers(init.headers).get("authorization")).toBe(`Bearer ${SERVER_KEY}`);
     expect(init.signal).toBeInstanceOf(AbortSignal);
     const sent = JSON.parse(init.body);
-    expect(sent.model).toBe("deepseek-v4.1-flash");
+    expect(sent.model).toBe("deepseek-flash");
     expect(sent.response_format).toEqual({ type: "json_object" });
     expect(sent.messages[0].role).toBe("system");
     expect(sent.messages.at(-1).role).toBe("user");
@@ -136,6 +137,21 @@ describe("POST success", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://llm.example.com/v1/chat/completions");
     expect(JSON.parse(init.body).model).toBe("my-model");
+  });
+
+  it("disables thinking mode only for the default provider", async () => {
+    fetchMock.mockResolvedValue(upstreamOk());
+    const { POST } = await load();
+    await POST(post({ answers }));
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body).thinking).toEqual({ type: "disabled" });
+
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(upstreamOk());
+    const custom = await load({ LLM_BASE_URL: "https://llm.example.com/v1" });
+    await custom.POST(post({ answers }));
+    const [, customInit] = fetchMock.mock.calls[0];
+    expect(JSON.parse(customInit.body).thinking).toBeUndefined();
   });
 
   it("decrements freeLeft on every successful run", async () => {
@@ -276,6 +292,14 @@ describe("upstream failures", () => {
     const res = await POST(post({ answers, ownKey: OWN_KEY }));
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: "Ключ не подошёл" });
+  });
+
+  it("maps upstream 402 to 502 with the balance message", async () => {
+    fetchMock.mockResolvedValue(upstreamStatus(402));
+    const { POST } = await load();
+    const res = await POST(post({ answers }));
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toBe(copy.plan.errors.balance);
   });
 
   it.each([500, 429, 503])("maps upstream %i to 502 with a message", async (status) => {

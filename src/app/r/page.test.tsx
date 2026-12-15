@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { toQuery } from "@/lib/query";
-import type { Answers } from "@/lib/model";
-import ResultPage from "./page";
+import { analyze, type Answers } from "@/lib/model";
+import { copy } from "@/lib/copy";
+import { rubShort } from "@/lib/format";
+import ResultPage, { generateMetadata } from "./page";
 
 const redirect = vi.fn((url: string) => {
   throw new Error(`NEXT_REDIRECT:${url}`);
@@ -30,6 +32,7 @@ const answers: Answers = {
 
 type Params = Record<string, string | string[] | undefined>;
 const run = (params: Params) => ResultPage({ searchParams: Promise.resolve(params) });
+const meta = (params: Params) => generateMetadata({ searchParams: Promise.resolve(params) });
 const fromString = (q: string): Params => Object.fromEntries(new URLSearchParams(q));
 const shown = () => JSON.parse(screen.getByTestId("result-screen").textContent ?? "");
 
@@ -71,5 +74,24 @@ describe("ResultPage", () => {
     const ui = await run({ ...fromString(toQuery({ ...answers, repeat: 0.5 })), r: ["90", "10"] });
     render(ui);
     expect(shown().repeat).toBe(0.3);
+  });
+});
+
+describe("generateMetadata", () => {
+  it("titles the shared result and points the og image at its query", async () => {
+    const md = await meta(fromString(toQuery(answers)));
+    expect(md.title).toBe(copy.meta.resultTitle(rubShort(analyze(answers).total)));
+    expect(JSON.stringify(md.openGraph)).toContain(`/api/og?${toQuery(answers)}`);
+  });
+
+  it("falls back to the default title and no og image for an empty query", async () => {
+    const md = await meta({});
+    expect(md.title).toBe(copy.meta.title);
+    expect(JSON.stringify(md)).not.toContain("/api/og");
+  });
+
+  it("resolves without throwing for an unparsable query", async () => {
+    const md = await meta({ n: "nope", c: "0", k: "-5" });
+    expect(md.title).toBeTruthy();
   });
 });

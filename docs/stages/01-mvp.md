@@ -82,7 +82,8 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 - Free runs: in-memory counter, `LLM_FREE_RUNS` (default 10); it resets on a cold start — accepted, the real spending
   cap is the $2 limit on the key. Only successful runs on our key count.
 - DeepSeek via OpenAI-compatible `POST {LLM_BASE_URL}/chat/completions`, `LLM_MODEL` (default
-  `deepseek-v4.1-flash`), `response_format: json_object`, timeout 55s, `export const maxDuration = 60`.
+  `deepseek-flash`), `response_format: json_object`, `thinking: disabled` for the default provider (its thinking mode
+  eats the token budget and cuts the JSON off), timeout 55s, `export const maxDuration = 60`.
 - The prompt gets the niche, the numbers and the computed leaks; it asks for JSON `{ summary, actions[3], message }`
   in Russian. Response validated by Zod; invalid → 502 "попробуйте ещё раз".
 - Upstream 401 → 401 "Ключ не подошёл"; other upstream errors → 502; timeout → 504.
@@ -140,7 +141,7 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
     and the plan button is disabled; typing a key enables it and the plan loads, then "Скрыть" comes back.
   - Scenario: a whitespace-only key keeps the button disabled after a 402 and sends no request; an empty panel opened
     by the toggle disables the button and clearing the key disables it again; a saved key keeps it enabled.
-- [ ] **1.6 Share, OG, deploy, README** — share buttons (RTL tests), `/r` metadata and `/api/og` (manual: renders,
+- [x] **1.6 Share, OG, deploy, README** — done. Share buttons (RTL tests), `/r` metadata and `/api/og` (manual: renders,
   Cyrillic and `₽` visible), Vercel deploy (manual smoke of the public URL), `README.md` in Russian (review).
   - Scenario: "Отправить в Telegram" opens the `t.me/share/url` link with the invite; "Поделиться результатом" uses
     Web Share or copies the `/r` URL.
@@ -181,3 +182,18 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 - decided: `ownKey` is trimmed, max 512, printable ASCII without spaces, otherwise 400 — it goes into the Authorization header (1.5).
 - decided: a free-run slot is reserved before the upstream call and released on any failure, so concurrent requests cannot overspend (1.5).
 - not decided: upstream 401 on the shared key is shown as «Ключ не подошёл» (spec); 502 for the shared key was proposed (1.5).
+- decided: the model id is `deepseek-flash` (the official name; the earlier `deepseek-v4.1-flash` does not exist and
+  answered 400) and thinking mode is turned off for the default provider — it burned 1228 of 1500 tokens and truncated
+  the JSON; a custom `LLM_BASE_URL` gets no `thinking` field (1.6, live check).
+- decided: an upstream 402 is shown as "Закончился баланс ключа DeepSeek…" — a zero-balance key is the second most
+  likely failure after a wrong key, and both used to read as a generic 502 (1.6).
+- decided: upstream status and error text (plus `finish_reason` for an unusable answer) go to the server log — a 502
+  with no trace was undiagnosable; the user's key is never logged (1.6).
+
+## Requested, no plan yet
+- The AI plan becomes a central block, not a small thing in the side column: after "Пять основ роста прибыли" a wide
+  block with a big "Составить план" button; the plan itself renders in the centre with large blocks instead of narrow
+  cards on the right, and a CTA under it — "so it sells". It moves the AI block out of the result screen's screen spec
+  (block 4 and the desktop right column), so the next design session closes: the mobile order, what stays in the
+  sticky column, how the loading/error/own-key states look in a wide block, and whether the share card moves up with
+  it (requested 2026-12-15, after the live AI check).

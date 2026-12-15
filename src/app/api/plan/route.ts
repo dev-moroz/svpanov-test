@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const DEFAULT_BASE_URL = "https://api.deepseek.com";
-const DEFAULT_MODEL = "deepseek-v4.1-flash";
+const DEFAULT_MODEL = "deepseek-flash";
 const DEFAULT_FREE_RUNS = 10;
 const UPSTREAM_TIMEOUT_MS = 55_000;
 
@@ -62,7 +62,9 @@ async function askModel(answers: Answers, apiKey: string): Promise<Response> {
       ],
       response_format: { type: "json_object" },
       temperature: 0.7,
-      max_tokens: 1500,
+      max_tokens: 2000,
+      // DeepSeek spends the token budget on hidden reasoning by default and cuts the JSON off.
+      ...(base === DEFAULT_BASE_URL ? { thinking: { type: "disabled" } } : {}),
     }),
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
@@ -81,11 +83,21 @@ export async function POST(req: Request) {
   let success = false;
   try {
     const res = await askModel(answers, apiKey);
-    if (res.status === 401) return reply({ error: ERR.key }, 401);
-    if (!res.ok) return reply({ error: ERR.upstream }, 502);
+    if (!res.ok) {
+      // The status and the upstream text are the only clue for a bad key balance or a wrong model id.
+      const detail = await res.text().catch(() => "");
+      console.error(`[api/plan] upstream ${res.status}: ${detail.slice(0, 500)}`);
+      if (res.status === 401) return reply({ error: ERR.key }, 401);
+      if (res.status === 402) return reply({ error: ERR.balance }, 502);
+      return reply({ error: ERR.upstream }, 502);
+    }
     const data = await res.json();
-    const plan = parsePlan(data?.choices?.[0]?.message?.content);
-    if (!plan) return reply({ error: ERR.strange }, 502);
+    const choice = data?.choices?.[0];
+    const plan = parsePlan(choice?.message?.content);
+    if (!plan) {
+      console.error(`[api/plan] unusable answer, finish_reason=${choice?.finish_reason}`);
+      return reply({ error: ERR.strange }, 502);
+    }
     success = true;
     return reply({ plan, freeLeft: freeLeft() });
   } catch (e) {

@@ -165,6 +165,11 @@ export function analyze(a: Answers): Report {
   return { niche: n, revenue, leaks, total: leaks.reduce((s, l) => s + l.monthly, 0) };
 }
 
+/** The leak that costs the most, or null when the business leaks nothing */
+export function mainLeak(report: Pick<Report, "leaks">): Leak | null {
+  return report.leaks.find((l) => l.monthly > 0) ?? null;
+}
+
 /** The three levers the what-if simulator changes */
 export type SimInput = Pick<Answers, "repeat" | "referral" | "attach">;
 

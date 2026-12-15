@@ -3,6 +3,11 @@ export const copy = {
     title: "Рентген прибыли — студия svpanov",
     description:
       "Узнайте, сколько выручки ваш бизнес недополучает каждый месяц, за 8 вопросов.",
+    resultTitle: (total: string) => `Недополучаете ${total} в месяц — Рентген прибыли`,
+    resultDescription: (leak: string) =>
+      `Главная утечка — ${leak}. Узнайте, где бизнес теряет выручку, за 8 вопросов.`,
+    resultDescriptionHealthy:
+      "Утечек нет — бизнес в норме. Узнайте, где можно заработать больше, за 8 вопросов.",
   },
   start: {
     eyebrow: "Рентген прибыли",
@@ -94,9 +99,26 @@ export const copy = {
       generic: "Не удалось составить план. Попробуйте ещё раз.",
       badBody: "Не хватает данных анкеты",
       key: "Ключ не подошёл",
+      balance: "Закончился баланс ключа DeepSeek — пополните его в личном кабинете",
       upstream: "Нейросеть ответила ошибкой, попробуйте ещё раз",
       strange: "Нейросеть вернула что-то странное, попробуйте ещё раз",
       timeout: "Нейросеть не ответила вовремя, попробуйте ещё раз",
     },
+  },
+  share: {
+    telegram: "Отправить в Telegram",
+    native: "Поделиться результатом",
+    copied: "Ссылка скопирована",
+    invite: (total: string) =>
+      `Мой бизнес недополучает ${total} в месяц. Проверьте свой за минуту.`,
+  },
+  og: {
+    headline: "Сколько денег теряет ваш бизнес?",
+    pitch: "Проверьте свой бизнес за минуту",
+    cta: "Пройти рентген →",
+    /** Follows the eyebrow, and separates the parts of the subtitle line */
+    separator: " · ",
+    /** Before the name of the main leak */
+    leakDash: " — ",
   },
 } as const;

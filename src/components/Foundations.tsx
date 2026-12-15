@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { copy } from "@/lib/copy";
 import { rubShort } from "@/lib/format";
-import type { Leak } from "@/lib/model";
+import { mainLeak, type Leak } from "@/lib/model";
 import { CATALOG_URL, TIPS } from "@/lib/tips";
 import { cn } from "@/lib/utils";
 
 const R = copy.result;
 
-function LeakCard({ leak, rank, open, onToggle }: { leak: Leak; rank: number; open: boolean; onToggle: () => void }) {
+function LeakCard({ leak, main, open, onToggle }: { leak: Leak; main: boolean; open: boolean; onToggle: () => void }) {
   const tips = TIPS[leak.id];
   const healthy = leak.monthly === 0;
   const panelId = `leak-${leak.id}`;
@@ -24,7 +24,7 @@ function LeakCard({ leak, rank, open, onToggle }: { leak: Leak; rank: number; op
       >
         <span className="flex items-baseline justify-between gap-3">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-medium text-foreground">
-            {rank === 0 && !healthy && (
+            {main && (
               <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                 {R.mainLeak}
               </span>
@@ -71,6 +71,7 @@ function LeakCard({ leak, rank, open, onToggle }: { leak: Leak; rank: number; op
 }
 
 export function Foundations({ leaks }: { leaks: Leak[] }) {
+  const main = mainLeak({ leaks });
   const [open, setOpen] = useState<Set<string>>(() => new Set(leaks[0] ? [leaks[0].id] : []));
   const toggle = (id: string) =>
     setOpen((prev) => {
@@ -83,8 +84,8 @@ export function Foundations({ leaks }: { leaks: Leak[] }) {
       <p className="text-sm font-medium tracking-widest text-primary uppercase">{R.foundationsKicker}</p>
       <h2 className="mt-2 text-2xl font-bold text-foreground lg:text-3xl">{R.foundationsTitle}</h2>
       <ul className="mt-6 flex flex-col gap-3">
-        {leaks.map((l, i) => (
-          <LeakCard key={l.id} leak={l} rank={i} open={open.has(l.id)} onToggle={() => toggle(l.id)} />
+        {leaks.map((l) => (
+          <LeakCard key={l.id} leak={l} main={l.id === main?.id} open={open.has(l.id)} onToggle={() => toggle(l.id)} />
         ))}
       </ul>
     </section>

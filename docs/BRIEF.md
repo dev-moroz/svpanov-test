@@ -84,9 +84,9 @@
 - **Одно Next.js-приложение** (App Router, TypeScript), без отдельного бэкенда на Nest: вся серверная часть —
   два route handler'а (`/api/plan`, `/api/og`). Стек как в прошлом проекте пользователя (пример в `OVERLAY.md`).
 - **Расчёт — чистые функции на клиенте**, без ИИ: мгновенно, бесплатно, тестируется юнит-тестами.
-- **ИИ — DeepSeek** (`deepseek-v4.1-flash`, ключ пользователя из opencode) через OpenAI-совместимый
-  `/chat/completions`, `response_format: json_object`. Конфиг через env: `LLM_API_KEY`, `LLM_BASE_URL`
-  (по умолчанию `https://api.deepseek.com`), `LLM_MODEL`. Ключ только на сервере.
+- **ИИ — DeepSeek** (`deepseek-flash`, ключ пользователя из opencode) через OpenAI-совместимый
+  `/chat/completions`, `response_format: json_object`, `thinking: disabled` (режим рассуждений обрезает JSON).
+  Конфиг через env: `LLM_API_KEY`, `LLM_BASE_URL` (по умолчанию `https://api.deepseek.com`), `LLM_MODEL`.
 - **Лимит: 10 бесплатных прогонов всего** (глобально, не на IP) на нашем ключе, env `LLM_FREE_RUNS=10`.
   Дальше — поле «свой ключ DeepSeek»: хранится в localStorage у пользователя, на сервер уходит только в запросе,
   нигде не сохраняется.

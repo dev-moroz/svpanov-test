@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { copy } from "@/lib/copy";
 import { FOUNDATIONS, type Answers } from "@/lib/model";
 import type { Plan, PlanResponse } from "@/lib/plan";
+import { buttons } from "@/lib/ui";
 
 const P = copy.plan;
 const KEY_STORAGE = "profit-xray:ownKey";
@@ -25,11 +26,6 @@ function saveKey(key: string) {
     // storage unavailable: the key just is not remembered
   }
 }
-
-const primaryButton =
-  "rounded-2xl bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60 disabled:hover:brightness-100";
-const secondaryButton =
-  "rounded-xl border px-4 py-2 text-sm font-medium text-foreground transition hover:border-primary/60";
 
 export function AiPlan({ answers }: { answers: Answers }) {
   const [ownKey, setOwnKey] = useState("");
@@ -93,7 +89,7 @@ export function AiPlan({ answers }: { answers: Answers }) {
       <h2 className="text-xl font-bold text-foreground">{P.title}</h2>
       <button type="button" onClick={request}
         disabled={loading || ((keyOpen || noKey) && !ownKey.trim())}
-        className={`${primaryButton} mt-4 w-full`}>
+        className={`${buttons.primary} mt-4 w-full`}>
         {P.button}
       </button>
       {loading && <p role="status" className="mt-3 text-sm text-muted-foreground">{P.loading}</p>}
@@ -142,7 +138,7 @@ export function AiPlan({ answers }: { answers: Answers }) {
       {error && (
         <div role="alert" className="mt-4 flex flex-col items-start gap-3">
           <p className="break-words text-foreground">{error}</p>
-          <button type="button" onClick={request} disabled={loading} className={secondaryButton}>
+          <button type="button" onClick={request} disabled={loading} className={buttons.secondary}>
             {P.retry}
           </button>
         </div>
@@ -165,7 +161,7 @@ export function AiPlan({ answers }: { answers: Answers }) {
           </ul>
           <div className="min-w-0 rounded-2xl bg-muted p-4">
             <p className="break-words whitespace-pre-line text-foreground">{plan.message}</p>
-            <button type="button" onClick={() => copyMessage(plan.message)} className={`${secondaryButton} mt-3`}>
+            <button type="button" onClick={() => copyMessage(plan.message)} className={`${buttons.secondary} mt-3`}>
               {copied ? P.copied : P.copy}
             </button>
           </div>
