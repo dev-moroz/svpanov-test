@@ -274,17 +274,25 @@ describe("ResultScreen simulator", () => {
 describe("ResultScreen plan block", () => {
   it("renders the plan block outside both columns and after the foundations heading", () => {
     const { main, side } = setup();
-    const plan = screen.getByText(copy.plan.title);
+    const plan = screen.getByText(copy.plan.teaserTitle);
     expect(main).not.toContainElement(plan);
     expect(side).not.toContainElement(plan);
     const heading = within(main).getByRole("heading", { name: R.foundationsTitle });
     expect(follows(heading, plan)).toBe(true);
   });
 
-  it("renders no separate share controls", () => {
+  it("keeps the only share controls inside the plan card", () => {
     setup();
-    expect(screen.queryByRole("link", { name: copy.share.telegram })).toBeNull();
-    expect(screen.queryByRole("button", { name: copy.share.native })).toBeNull();
+    const card = screen.getByTestId("plan-card");
+    const links = screen.getAllByRole("link", { name: copy.share.telegram });
+    const buttons = screen.getAllByRole("button", { name: copy.share.native });
+
+    expect(links).toHaveLength(1);
+    expect(buttons).toHaveLength(1);
+    expect(card).toContainElement(links[0]);
+    expect(card).toContainElement(buttons[0]);
+    expect(within(card).getByTestId("share-strip")).toContainElement(links[0]);
+    expect(within(card).getByTestId("share-strip")).toContainElement(buttons[0]);
   });
 });
 

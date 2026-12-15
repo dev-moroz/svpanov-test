@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { copy } from "@/lib/copy";
 import { FOUNDATIONS, type Answers } from "@/lib/model";
 import type { Plan, PlanResponse } from "@/lib/plan";
 import { buttons } from "@/lib/ui";
+import { ShareCard } from "./ShareCard";
 
 const P = copy.plan;
 const KEY_STORAGE = "profit-xray:ownKey";
-const COPIED_MS = 2000;
 const NO_KEY_STATUS = 402;
 
 function readKey(): string {
@@ -27,21 +27,16 @@ function saveKey(key: string) {
   }
 }
 
-export function AiPlan({ answers }: { answers: Answers }) {
+export function AiPlan({ answers, total }: { answers: Answers; total: number }) {
   const [ownKey, setOwnKey] = useState("");
   const [keyOpen, setKeyOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [noKey, setNoKey] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setOwnKey(readKey());
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
   }, []);
 
   async function request() {
@@ -73,100 +68,118 @@ export function AiPlan({ answers }: { answers: Answers }) {
     }
   }
 
-  async function copyMessage(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      return;
-    }
-    setCopied(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
-  }
+  const blocked = (keyOpen || noKey) && !ownKey.trim();
 
   return (
-    <section className="min-w-0 rounded-3xl border bg-card p-6">
-      <h2 className="text-xl font-bold text-foreground">{P.title}</h2>
-      <button type="button" onClick={request}
-        disabled={loading || ((keyOpen || noKey) && !ownKey.trim())}
-        className={`${buttons.primary} mt-4 w-full`}>
-        {P.button}
-      </button>
-      {loading && <p role="status" className="mt-3 text-sm text-muted-foreground">{P.loading}</p>}
+    <section data-testid="plan-card" className="min-w-0 rounded-3xl border bg-card p-6 lg:p-8">
+      <div className="flex flex-col gap-6">
+        {plan ? (
+          <>
+            <div className="min-w-0">
+              <p className="text-sm font-medium tracking-widest text-primary uppercase">{P.kicker}</p>
+              <h2 className="mt-2 text-2xl font-bold text-foreground lg:text-3xl">{P.resultTitle}</h2>
+            </div>
+            <p className="break-words text-foreground">{plan.summary}</p>
+            <ul className="grid gap-4 lg:grid-cols-3">
+              {plan.actions.map((a, i) => (
+                <li key={i} className="min-w-0 rounded-2xl border p-5">
+                  <p className="text-xs font-semibold tracking-widest text-primary uppercase">
+                    {FOUNDATIONS[a.foundation].title}
+                  </p>
+                  <h3 className="mt-2 font-semibold break-words text-foreground">{a.title}</h3>
+                  <p className="mt-1 text-sm break-words text-muted-foreground">{a.how}</p>
+                  <p className="mt-2 text-sm font-semibold break-words text-primary">{a.effect}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:items-stretch">
+            <div data-testid="plan-pitch" className="flex min-w-0 flex-col gap-3 lg:justify-center">
+              <p className="text-sm font-medium tracking-widest text-primary uppercase">{P.kicker}</p>
+              <h2 className="text-2xl font-bold text-foreground lg:text-3xl">{P.teaserTitle}</h2>
+              <p className="max-w-prose text-muted-foreground">{P.teaserLead}</p>
+              <ul className="flex flex-wrap gap-2">
+                {P.chips.map((chip) => (
+                  <li key={chip} className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-      <div className="mt-4">
-        <button
-          type="button"
-          onClick={() => setKeyOpen(true)}
-          aria-controls="own-key-panel"
-          className="text-sm text-primary hover:underline"
-        >
-          {P.ownKeyToggle}
-        </button>
-        {keyOpen && (
-          <div id="own-key-panel" className="mt-3 flex flex-col gap-2">
-            <label htmlFor="own-key" className="text-sm text-foreground">
-              {P.ownKeyLabel}
-            </label>
-            <input
-              id="own-key"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              autoCapitalize="off"
-              maxLength={512}
-              value={ownKey}
-              onChange={(e) => setOwnKey(e.target.value)}
-              className="w-full min-w-0 rounded-xl border bg-background px-3 py-2 text-foreground"
-            />
-            {!noKey && (
+            <div
+              data-testid="plan-action"
+              className="flex flex-col justify-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-6"
+            >
               <button
                 type="button"
-                onClick={() => setKeyOpen(false)}
-                className="self-start text-sm text-muted-foreground hover:underline"
+                onClick={request}
+                disabled={loading || blocked}
+                className={`${buttons.primary} ${buttons.large} w-full`}
               >
-                {P.ownKeyHide}
+                {P.button}
               </button>
-            )}
-            <p className="text-xs break-words text-muted-foreground">{P.ownKeyNote}</p>
-            <p className="text-xs break-words text-muted-foreground">{P.ownKeyProvider}</p>
+              {loading && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {P.loading}
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setKeyOpen(true)}
+                aria-controls="own-key-panel"
+                className="self-center text-sm text-primary hover:underline"
+              >
+                {P.ownKeyToggle}
+              </button>
+
+              {keyOpen && (
+                <div id="own-key-panel" className="flex flex-col gap-2">
+                  <label htmlFor="own-key" className="text-sm text-foreground">
+                    {P.ownKeyLabel}
+                  </label>
+                  <input
+                    id="own-key"
+                    type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    maxLength={512}
+                    value={ownKey}
+                    onChange={(e) => setOwnKey(e.target.value)}
+                    className="w-full min-w-0 rounded-xl border bg-background px-3 py-2 text-foreground"
+                  />
+                  {!noKey && (
+                    <button
+                      type="button"
+                      onClick={() => setKeyOpen(false)}
+                      className="self-start text-sm text-muted-foreground hover:underline"
+                    >
+                      {P.ownKeyHide}
+                    </button>
+                  )}
+                  <p className="text-xs break-words text-muted-foreground">{P.ownKeyNote}</p>
+                  <p className="text-xs break-words text-muted-foreground">{P.ownKeyProvider}</p>
+                </div>
+              )}
+
+              {noKey && <p className="text-sm break-words text-primary">{P.noKeyHint}</p>}
+
+              {error && (
+                <div role="alert" className="flex flex-col items-start gap-3">
+                  <p className="break-words text-foreground">{error}</p>
+                  <button type="button" onClick={request} disabled={loading} className={buttons.secondary}>
+                    {P.retry}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
-        {noKey && <p className="mt-3 text-sm break-words text-primary">{P.noKeyHint}</p>}
+        <ShareCard total={total} />
       </div>
-
-      {error && (
-        <div role="alert" className="mt-4 flex flex-col items-start gap-3">
-          <p className="break-words text-foreground">{error}</p>
-          <button type="button" onClick={request} disabled={loading} className={buttons.secondary}>
-            {P.retry}
-          </button>
-        </div>
-      )}
-
-      {plan && (
-        <div className="mt-6 flex min-w-0 flex-col gap-4">
-          <p className="break-words text-foreground">{plan.summary}</p>
-          <ul className="flex flex-col gap-3">
-            {plan.actions.map((a, i) => (
-              <li key={i} className="min-w-0 rounded-2xl border p-4">
-                <p className="text-xs font-semibold tracking-widest text-primary uppercase">
-                  {FOUNDATIONS[a.foundation].title}
-                </p>
-                <p className="mt-1 font-medium break-words text-foreground">{a.title}</p>
-                <p className="mt-1 text-sm break-words text-muted-foreground">{a.how}</p>
-                <p className="mt-2 text-sm font-medium break-words text-primary">{a.effect}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="min-w-0 rounded-2xl bg-muted p-4">
-            <p className="break-words whitespace-pre-line text-foreground">{plan.message}</p>
-            <button type="button" onClick={() => copyMessage(plan.message)} className={`${buttons.secondary} mt-3`}>
-              {copied ? P.copied : P.copy}
-            </button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

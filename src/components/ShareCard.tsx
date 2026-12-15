@@ -45,22 +45,30 @@ export function ShareCard({ total }: { total: number }) {
   }
 
   return (
-    <section className="min-w-0 rounded-3xl border bg-card p-6">
-      <div className="flex flex-wrap gap-3">
+    <div
+      data-testid="share-strip"
+      className="flex flex-col gap-4 border-t pt-6 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <p className="text-sm text-muted-foreground">{copy.plan.shareHint}</p>
+      <div className="flex flex-col gap-3 lg:flex-row">
         <a
           href={telegramHref}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${buttons.icon} ${buttons.primary}`}
+          className={`${buttons.icon} w-full justify-center rounded-xl border border-primary px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/10 lg:w-auto`}
         >
           <Send aria-hidden className="size-4" />
           {S.telegram}
         </a>
-        <button type="button" onClick={handleShare} className={`${buttons.icon} ${buttons.secondary}`}>
+        <button
+          type="button"
+          onClick={handleShare}
+          className={`${buttons.icon} ${buttons.secondary} w-full justify-center lg:w-auto`}
+        >
           <Share2 aria-hidden className="size-4" />
           {copied ? S.copied : S.native}
         </button>
       </div>
-    </section>
+    </div>
   );
 }

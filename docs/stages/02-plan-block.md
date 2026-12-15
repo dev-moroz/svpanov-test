@@ -117,7 +117,7 @@ the ready-to-client message: the prompt asks for the summary and three actions o
     foundation collapses it into a compact tile again; `aria-expanded` follows the state.
   - Scenario (manual): 1440, 1280 and 390 match `02-desktop*.png` / `02-mobile*.png`; the calculator starts level
     with the foundations heading and its bottom border lands on the line of the four tiles; no horizontal scroll.
-- [ ] **2.2 The plan block** — `AiPlan.tsx`, `ShareCard.tsx` (placement), `copy.ts`, `ui.ts`, `plan.ts`,
+- [x] **2.2 The plan block** — `AiPlan.tsx`, `ShareCard.tsx` (placement), `copy.ts`, `ui.ts`, `plan.ts`,
   `api/plan/route.ts`, tests `AiPlan.test.tsx`, `ShareCard.test.tsx`, `plan.test.ts`, `api/plan/route.test.ts`.
   - Scenario: idle — kicker, title, lead, two chips on the left; the big button and the key toggle in the action
     panel on the right; the share strip (hint and both buttons) renders in the same card; the button sends exactly
@@ -179,3 +179,10 @@ the ready-to-client message: the prompt asks for the summary and three actions o
   the plan card.
 - decided: the hero total is 80px on desktop and 52px on mobile, the lead and the unit 20px — the accepted mockup;
   the earlier decision line still said 72px.
+- decided: the success head keeps the "ИИ-разбор" kicker — it labels the block in both states (mockup).
+- decided: an extra `message` in the model answer is stripped by the schema, not rejected — an unknown field must not
+  lose a valid plan, and the route never returns it.
+- decided: the outline Telegram class lives in `ShareCard`, `ui.ts` holds only `buttons.large` — the outline is used
+  once, `ui.ts` keeps class strings shared by several components.
+- decided: the kicker paragraph stays duplicated (idle pitch and success head) — the frozen test finds it inside
+  `plan-pitch`, and the success head needs it in one column.

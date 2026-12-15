@@ -24,7 +24,6 @@ const action = (foundation = "product") => ({
 const plan = () => ({
   summary: "Главная утечка в повторных визитах",
   actions: [action("product"), action("care"), action("referral")],
-  message: "Скопируйте и отправьте клиентам",
 });
 
 describe("planRequestSchema", () => {
@@ -84,8 +83,22 @@ describe("planRequestSchema", () => {
 });
 
 describe("planSchema", () => {
-  it("accepts a valid plan", () => {
-    expect(planSchema.safeParse(plan()).success).toBe(true);
+  it("accepts a valid plan without a message", () => {
+    const r = planSchema.safeParse(plan());
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).not.toHaveProperty("message");
+  });
+
+  it("strips an extra message key", () => {
+    const r = planSchema.safeParse({ ...plan(), message: "Скопируйте и отправьте клиентам" });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).not.toHaveProperty("message");
+  });
+
+  it("strips an empty message instead of rejecting it", () => {
+    const r = planSchema.safeParse({ ...plan(), message: "" });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).not.toHaveProperty("message");
   });
 
   it("rejects fewer or more than 3 actions", () => {
@@ -107,7 +120,7 @@ describe("planSchema", () => {
     expect(planSchema.safeParse(p).success).toBe(true);
   });
 
-  it.each(["summary", "message"])("rejects an empty or missing %s", (key) => {
+  it.each(["summary"])("rejects an empty or missing %s", (key) => {
     expect(planSchema.safeParse({ ...plan(), [key]: "" }).success).toBe(false);
     const p: Record<string, unknown> = plan();
     delete p[key];

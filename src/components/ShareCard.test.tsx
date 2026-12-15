@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { copy } from "@/lib/copy";
 import { rubShort } from "@/lib/format";
@@ -28,6 +28,19 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, "share");
   Reflect.deleteProperty(navigator, "clipboard");
   setUrl("/");
+});
+
+describe("ShareCard strip", () => {
+  it("renders the hint and both controls inside the strip without a heading of its own", () => {
+    render(<ShareCard total={TOTAL} />);
+    const strip = screen.getByTestId("share-strip");
+
+    expect(within(strip).getByText(copy.plan.shareHint)).toBeInTheDocument();
+    expect(within(strip).getByRole("link", { name: S.telegram })).toBeVisible();
+    expect(within(strip).getByRole("button", { name: S.native })).toBeVisible();
+
+    expect(within(strip).queryAllByRole("heading")).toHaveLength(0);
+  });
 });
 
 describe("ShareCard Telegram link", () => {

@@ -42,7 +42,6 @@ export const planSchema = z.object({
       }),
     )
     .length(3),
-  message: nonEmpty,
 });
 
 export type Plan = z.infer<typeof planSchema>;

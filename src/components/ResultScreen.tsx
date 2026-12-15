@@ -21,7 +21,7 @@ export function ResultScreen({ answers }: { answers: Answers }) {
           <Simulator answers={answers} niche={report.niche} />
         </div>
       </div>
-      <AiPlan answers={answers} />
+      <AiPlan answers={answers} total={report.total} />
       <section className="rounded-3xl border bg-card p-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">

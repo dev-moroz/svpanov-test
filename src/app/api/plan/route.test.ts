@@ -25,8 +25,9 @@ const validPlan = {
     { foundation: "referral", title: "Приведи друга", how: "Скидка за друга", effect: "+20 000 ₽" },
     { foundation: "product", title: "Допродажа", how: "Предложение на кассе", effect: "+10 000 ₽" },
   ],
-  message: "Здравствуйте! Ждём вас снова",
 };
+
+const MESSAGE = "Здравствуйте! Ждём вас снова";
 
 const upstreamOk = (content: string = JSON.stringify(validPlan)) =>
   new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
@@ -123,11 +124,36 @@ describe("POST success", () => {
     expect(sent.messages.at(-1).content).toContain(buildFacts(answers));
   });
 
-  it("returns the plan and freeLeft", async () => {
+  it("returns exactly the plan and freeLeft", async () => {
     fetchMock.mockResolvedValue(upstreamOk());
     const { POST } = await load();
     const res = await POST(post({ answers }));
-    expect(await res.json()).toEqual({ plan: validPlan, freeLeft: 9 });
+    const body = await res.json();
+    expect(body).toEqual({ plan: validPlan, freeLeft: 9 });
+    expect(Object.keys(body).sort()).toEqual(["freeLeft", "plan"]);
+    expect(body.plan).not.toHaveProperty("message");
+  });
+
+  it("asks the model for a summary and three actions and never for a client message", async () => {
+    fetchMock.mockResolvedValue(upstreamOk());
+    const { POST } = await load();
+    await POST(post({ answers }));
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const system = sent.messages[0];
+    expect(system.role).toBe("system");
+    expect(system.content).toContain("summary");
+    expect(system.content).toContain("actions");
+    expect(system.content).not.toMatch(/сообщени/i);
+  });
+
+  it("drops a message that the upstream answer still carries", async () => {
+    fetchMock.mockResolvedValue(upstreamOk(JSON.stringify({ ...validPlan, message: MESSAGE })));
+    const { POST } = await load();
+    const res = await POST(post({ answers }));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.plan).toEqual(validPlan);
+    expect(body.plan).not.toHaveProperty("message");
   });
 
   it("honours LLM_BASE_URL and LLM_MODEL", async () => {
