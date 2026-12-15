@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { copy } from "@/lib/copy";
@@ -275,5 +275,23 @@ describe("ResultScreen footer", () => {
     expect(within(main).queryByText(R.simTitle)).toBeNull();
     expect(within(side).queryByRole("heading", { level: 1 })).toBeNull();
     expect(within(main).getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+});
+
+describe("ResultScreen AI plan", () => {
+  it("renders the AI plan block in the side column below the simulator", () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ freeLeft: 10 }), { status: 200, headers: { "content-type": "application/json" } }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const { side } = setup();
+      const ai = within(side).getByText(copy.plan.title);
+      const sim = within(side).getByRole("heading", { name: R.simTitle });
+      expect(within(screen.getByTestId("main-column")).queryByText(copy.plan.title)).toBeNull();
+      expect(sim.compareDocumentPosition(ai) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

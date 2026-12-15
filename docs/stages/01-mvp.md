@@ -128,7 +128,7 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
     the first is "главная утечка" and expanded with 2 actions and the catalog link.
   - Scenario: moving a slider changes "+N ₽ в месяц" and "в год" immediately; back at the initial values → "+0 ₽".
   - Scenario: an invalid query redirects to `/`; desktop is two columns with a sticky right column (manual).
-- [ ] **1.5 AI plan** — `/api/plan` route + AI block on `/r`. Route tests with mocked `fetch`, component tests.
+- [x] **1.5 AI plan** — done. `/api/plan` route + AI block on `/r`. Route tests with mocked `fetch`, component tests.
   - Scenario: success → 200 with a validated plan and `freeLeft` decreased; the block shows summary, 3 actions,
     the message and "Скопировать" copies it.
   - Scenario: free runs exhausted and no own key → 402 → the own-key field opens; with `ownKey` the request goes
@@ -168,3 +168,7 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 - decided: re-picking a different niche resets clients/check to its defaults, the same niche keeps edits; steps 4–6 start at 3/1/1 (1.3).
 - decided: simulator sliders are native `<input type="range">` 0–100, step 5; foundation cards toggle independently, the first is open by default; no count-up animation (1.4).
 - decided: the "сбросить" button shows only while the gain is above 0 (frozen test); not decided: show it whenever sliders differ from the answers (1.4).
+- decided: the own-key toggle only opens the field; a «Скрыть» button under the field closes it; the plan button is disabled while the open field is empty; no key-length check (upstream 401 covers a wrong key); a note says only DeepSeek keys are supported for now (1.5, user).
+- decided: `ownKey` is trimmed, max 512, printable ASCII without spaces, otherwise 400 — it goes into the Authorization header (1.5).
+- decided: a free-run slot is reserved before the upstream call and released on any failure, so concurrent requests cannot overspend (1.5).
+- not decided: upstream 401 on the shared key is shown as «Ключ не подошёл» (spec); 502 for the shared key was proposed (1.5).

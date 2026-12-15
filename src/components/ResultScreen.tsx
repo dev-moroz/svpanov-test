@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { analyze, type Answers } from "@/lib/model";
+import { AiPlan } from "./AiPlan";
 import { Foundations } from "./Foundations";
 import { Hero } from "./Hero";
 import { Simulator } from "./Simulator";
@@ -17,7 +18,10 @@ export function ResultScreen({ answers }: { answers: Answers }) {
           <Foundations leaks={report.leaks} />
         </div>
         <div data-testid="side-column" className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-          <Simulator answers={answers} niche={report.niche} />
+          <div className="flex min-w-0 flex-col gap-6">
+            <Simulator answers={answers} niche={report.niche} />
+            <AiPlan answers={answers} />
+          </div>
         </div>
       </div>
       <section className="rounded-3xl border bg-card p-6">
