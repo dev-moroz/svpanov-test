@@ -190,10 +190,6 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 - decided: upstream status and error text (plus `finish_reason` for an unusable answer) go to the server log — a 502
   with no trace was undiagnosable; the user's key is never logged (1.6).
 
-## Requested, no plan yet
-- The AI plan becomes a central block, not a small thing in the side column: after "Пять основ роста прибыли" a wide
-  block with a big "Составить план" button; the plan itself renders in the centre with large blocks instead of narrow
-  cards on the right, and a CTA under it — "so it sells". It moves the AI block out of the result screen's screen spec
-  (block 4 and the desktop right column), so the next design session closes: the mobile order, what stays in the
-  sticky column, how the loading/error/own-key states look in a wide block, and whether the share card moves up with
-  it (requested 2026-12-15, after the live AI check).
+## Requested, moved
+- The AI plan becomes a wide central block with a big button and a CTA under it (requested 2026-12-15, after the
+  live AI check) → [docs/stages/02-plan-block.md](02-plan-block.md).

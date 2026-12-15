@@ -9,3 +9,8 @@
   - [x] 1.4 Result screen
   - [x] 1.5 AI plan
   - [x] 1.6 Share, OG, deploy, README
+
+- Stage 02 — «План на неделю»: широкий блок и компактные основы — next — [docs/stages/02-plan-block.md](docs/stages/02-plan-block.md)
+  - [ ] 2.1 Wide layout and compact foundations
+  - [ ] 2.2 The plan block
+  - [ ] 2.3 CTA under the plan
