@@ -104,12 +104,12 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 - Database, accounts, analytics, persistent rate limit, i18n, light theme, screenshot tests.
 
 ## Plan
-- [ ] **1.1 Scaffold** — next. Vitest + RTL (jsdom), `npm test`; shadcn/ui init; Tailwind tokens and Inter;
+- [x] **1.1 Scaffold** — done. Vitest + RTL (jsdom), `npm test`; shadcn/ui init; Tailwind tokens and Inter;
   `lang="ru"`, metadata; empty copy module; `.env.example` (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`,
   `LLM_FREE_RUNS`). Without TDD → quality check.
   - Scenario: `npm test` runs (a placeholder test passes); `npx tsc --noEmit && npm run lint && npm run build` green.
   - Scenario: `/` renders on the dark background with the studio tokens.
-- [ ] **1.2 Model and URL** — `src/lib/model.ts`, `src/lib/query.ts` (Zod), `src/lib/tips.ts`. Unit tests.
+- [ ] **1.2 Model and URL** — next. `src/lib/model.ts`, `src/lib/query.ts` (Zod), `src/lib/tips.ts`. Unit tests.
   - Scenario: weak beauty salon (`c=80 k=3000 r=30 f=10 u=10 p=1 m=0`) → five leaks sorted desc, each a multiple of
     100, total = sum, total between 40% and 90% of revenue; a strong business (all at benchmark, p=0, m=2) → total
     about 3% of revenue.
@@ -159,3 +159,7 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
   the own result is shared by the second button.
 - decided: the model formulas and constants are taken from the prototype unchanged — the brief marks them as checked
   on all niches.
+- decided: shadcn style `base-nova` (`@base-ui/react`, `cn` package) — what shadcn init generates today (1.1).
+- decided: code uses only shadcn color names; studio colors live once in `--studio-*` in `:root`; `accent` is the
+  neutral hover surface `#3a302a`, orange is `primary`/`ring`; `<html class="dark">` so `dark:` variants apply (1.1).
+- decided: UI copy module is `src/lib/copy.ts` (1.1).
