@@ -109,14 +109,14 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
   `LLM_FREE_RUNS`). Without TDD → quality check.
   - Scenario: `npm test` runs (a placeholder test passes); `npx tsc --noEmit && npm run lint && npm run build` green.
   - Scenario: `/` renders on the dark background with the studio tokens.
-- [ ] **1.2 Model and URL** — next. `src/lib/model.ts`, `src/lib/query.ts` (Zod), `src/lib/tips.ts`. Unit tests.
+- [x] **1.2 Model and URL** — done. `src/lib/model.ts`, `src/lib/query.ts` (Zod), `src/lib/tips.ts`. Unit tests.
   - Scenario: weak beauty salon (`c=80 k=3000 r=30 f=10 u=10 p=1 m=0`) → five leaks sorted desc, each a multiple of
     100, total = sum, total between 40% and 90% of revenue; a strong business (all at benchmark, p=0, m=2) → total
     about 3% of revenue.
   - Scenario: `toQuery` → `fromQuery` round-trips any valid answers; missing `n/c/k` → null; garbage and
     out-of-range values → clamped defaults; unknown niche → `other`.
   - Scenario: `simulateRevenue(base, base)` = revenue; raising any slider raises revenue.
-- [ ] **1.3 Start and questionnaire** — `/` page, questionnaire component. RTL tests + manual browser check
+- [ ] **1.3 Start and questionnaire** — next. `/` page, questionnaire component. RTL tests + manual browser check
   (mobile 390px, desktop 1440px).
   - Scenario: start → 8 steps → navigation to `/r?` with the query built from the answers (router mocked).
   - Scenario: picking a niche sets clients/check defaults; chips fill the field; steps 4–6 accept 0–10 only, "Далее"
