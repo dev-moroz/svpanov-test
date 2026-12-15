@@ -1,3 +1,3 @@
 # Status
 
-No step is open. Next: **1.3 Start and questionnaire** — `docs/stages/01-mvp.md`.
+No step is open. Next: **1.4 Result screen** — `docs/stages/01-mvp.md`.

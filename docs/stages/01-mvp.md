@@ -29,7 +29,7 @@ for specs only, never copied outside a planned step.
 
 ### Questionnaire (8 steps)
 One question per screen, progress bar "N / 8", "назад" (hidden on step 1), "Далее" (disabled while the value is
-invalid). Desktop: a narrow centered card (max ~560px).
+invalid). Desktop: a centered card (max ~720px).
 1. Niche — 8 cards (emoji + title); a click selects and moves on; it also sets the defaults of steps 2–3.
 2. New clients per month — number field + quick chips derived from the niche default (×0.5, ×1, ×2, ×4, rounded).
 3. Average check, ₽ — number field + quick chips, same rule.
@@ -116,7 +116,7 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
   - Scenario: `toQuery` → `fromQuery` round-trips any valid answers; missing `n/c/k` → null; garbage and
     out-of-range values → clamped defaults; unknown niche → `other`.
   - Scenario: `simulateRevenue(base, base)` = revenue; raising any slider raises revenue.
-- [ ] **1.3 Start and questionnaire** — next. `/` page, questionnaire component. RTL tests + manual browser check
+- [x] **1.3 Start and questionnaire** — done. `/` page, questionnaire component. RTL tests + manual browser check
   (mobile 390px, desktop 1440px).
   - Scenario: start → 8 steps → navigation to `/r?` with the query built from the answers (router mocked).
   - Scenario: picking a niche sets clients/check defaults; chips fill the field; steps 4–6 accept 0–10 only, "Далее"
@@ -163,3 +163,6 @@ text, `#bfb0a3` muted, `#3a302a` rule; Inter.
 - decided: code uses only shadcn color names; studio colors live once in `--studio-*` in `:root`; `accent` is the
   neutral hover surface `#3a302a`, orange is `primary`/`ring`; `<html class="dark">` so `dark:` variants apply (1.1).
 - decided: UI copy module is `src/lib/copy.ts` (1.1).
+- decided: the questionnaire card is max ~720px on desktop, not ~560px — 560 looked too narrow in the browser check (user, 1.3).
+- decided: the start screen has no bullet list from the prototype and keeps the preview caption "Пример результата для салона красоты" — copy not requested (1.3).
+- decided: re-picking a different niche resets clients/check to its defaults, the same niche keeps edits; steps 4–6 start at 3/1/1 (1.3).

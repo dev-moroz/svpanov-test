@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { getNiche, type Answers, type Level } from "./model";
 
-const CLIENTS_RANGE = [1, 100_000] as const;
-const CHECK_RANGE = [50, 10_000_000] as const;
+export const CLIENTS_RANGE = [1, 100_000] as const;
+export const CHECK_RANGE = [50, 10_000_000] as const;
 const PERCENT_RANGE = [0, 100] as const;
 const LEVEL_RANGE = [0, 2] as const;
 
