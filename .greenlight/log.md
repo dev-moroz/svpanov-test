@@ -18,3 +18,4 @@
 2026-12-15 | 2.2 | spec | stop | the ready-to-client message leaves the plan: the model invented a client name and a business name (user decision), prompt/schema/UI follow in 2.2
 2026-12-15 | 2.1 | commit | rounds: plan 1, tests 2, result 2
 2026-12-15 | 2.2 | commit | rounds: plan 1, tests 1, result 1
+2026-12-15 | 2.3 | commit | rounds: plan 1, tests 1, result 1

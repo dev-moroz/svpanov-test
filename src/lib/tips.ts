@@ -41,3 +41,6 @@ export const TIPS: Record<FoundationId, { actions: string[]; solution: string }>
 };
 
 export const CATALOG_URL = "https://instrumenty.svpanov.ru";
+
+// The studio site, the target of the call to action under the plan.
+export const STUDIO_URL = "https://svpanov.ru/";

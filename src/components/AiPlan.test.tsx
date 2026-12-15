@@ -5,6 +5,7 @@ import { copy } from "@/lib/copy";
 import { rubShort } from "@/lib/format";
 import { FOUNDATIONS, type Answers } from "@/lib/model";
 import type { Plan } from "@/lib/plan";
+import { STUDIO_URL } from "@/lib/tips";
 import { AiPlan } from "./AiPlan";
 
 const answers: Answers = {
@@ -461,5 +462,113 @@ describe("AiPlan key field controls", () => {
 
     await user.click(screen.getByRole("button", { name: P.ownKeyHide }));
     expect(screen.queryByText(P.ownKeyProvider)).toBeNull();
+  });
+});
+
+describe("AiPlan CTA", () => {
+  const cta = () => screen.getByTestId("plan-cta");
+  const ctaLink = () => within(cta()).getByRole("link", { name: P.cta.button });
+  const success = async () => {
+    const user = userEvent.setup();
+    renderPlan();
+    await user.click(button());
+    await screen.findByText(plan.summary);
+  };
+
+  it("does not render the CTA before a plan is requested", async () => {
+    renderPlan();
+
+    expect(screen.queryByTestId("plan-cta")).toBeNull();
+    expect(screen.queryByRole("link", { name: P.cta.button })).toBeNull();
+    expect(screen.queryByText(P.cta.title)).toBeNull();
+
+    await act(async () => {});
+    expect(screen.queryByTestId("plan-cta")).toBeNull();
+    expect(screen.queryByRole("link", { name: P.cta.button })).toBeNull();
+  });
+
+  it("does not render the CTA while the request is pending, and renders it once the plan arrives", async () => {
+    let release!: () => void;
+    postHandler = () =>
+      new Promise<Response>((res) => {
+        release = () => res(new Response(JSON.stringify({ plan, freeLeft: 9 }), { status: 200 }));
+      });
+    const user = userEvent.setup();
+    renderPlan();
+
+    await user.click(button());
+
+    expect(screen.getByText(P.loading)).toBeVisible();
+    expect(screen.queryByTestId("plan-cta")).toBeNull();
+    expect(screen.queryByRole("link", { name: P.cta.button })).toBeNull();
+
+    await act(async () => release());
+    expect(await screen.findByText(plan.summary)).toBeInTheDocument();
+    expect(cta()).toBeInTheDocument();
+  });
+
+  it("does not render the CTA after an error response", async () => {
+    postHandler = () => json(502, { error: P.errors.upstream });
+    const user = userEvent.setup();
+    renderPlan();
+
+    await user.click(button());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(P.errors.upstream);
+    expect(screen.queryByTestId("plan-cta")).toBeNull();
+    expect(screen.queryByRole("link", { name: P.cta.button })).toBeNull();
+    expect(screen.queryByText(P.cta.text)).toBeNull();
+  });
+
+  it("renders the CTA inside the card after a plan, with kicker, heading and text", async () => {
+    await success();
+
+    const panel = cta();
+    expect(card()).toContainElement(panel);
+    expect(screen.getAllByTestId("plan-cta")).toHaveLength(1);
+    expect(within(panel).getByText(P.cta.kicker)).toBeVisible();
+    expect(within(panel).getByRole("heading", { name: P.cta.title })).toBeVisible();
+    expect(within(panel).getByText(P.cta.text)).toBeVisible();
+  });
+
+  it("links the CTA to the studio site in a new tab with noopener, named by the button label", async () => {
+    await success();
+
+    const link = ctaLink();
+    expect(link).toBeVisible();
+    expect(link).toHaveAttribute("href", STUDIO_URL);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link.getAttribute("rel") ?? "").toContain("noopener");
+    expect(within(cta()).getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("places the CTA after every action card title and before the share strip", async () => {
+    await success();
+
+    const panel = cta();
+    for (const a of plan.actions) {
+      const title = within(card()).getByText(a.title);
+      expect(title.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+
+    const strip = within(card()).getByTestId("share-strip");
+    expect(panel.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("renders the CTA after retrying from an error", async () => {
+    let n = 0;
+    postHandler = () => (n++ === 0 ? json(502, { error: P.errors.upstream }) : ok());
+    const user = userEvent.setup();
+    renderPlan();
+
+    await user.click(button());
+    await screen.findByRole("alert");
+    expect(screen.queryByTestId("plan-cta")).toBeNull();
+
+    await user.click(retry());
+
+    expect(await screen.findByText(plan.summary)).toBeInTheDocument();
+    expect(cta()).toBeInTheDocument();
+    expect(ctaLink()).toHaveAttribute("href", STUDIO_URL);
   });
 });

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { copy } from "@/lib/copy";
 import { FOUNDATIONS, type Answers } from "@/lib/model";
 import type { Plan, PlanResponse } from "@/lib/plan";
+import { STUDIO_URL } from "@/lib/tips";
 import { buttons } from "@/lib/ui";
 import { ShareCard } from "./ShareCard";
 
@@ -92,6 +93,24 @@ export function AiPlan({ answers, total }: { answers: Answers; total: number }) 
                 </li>
               ))}
             </ul>
+            <div
+              data-testid="plan-cta"
+              className="flex flex-col gap-6 rounded-3xl border border-primary/35 bg-primary/10 p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8"
+            >
+              <div className="max-w-[640px] lg:min-w-0">
+                <p className="text-sm font-medium tracking-widest text-primary uppercase">{P.cta.kicker}</p>
+                <h3 className="mt-2 text-2xl font-bold text-foreground lg:text-3xl">{P.cta.title}</h3>
+                <p className="mt-2 text-muted-foreground">{P.cta.text}</p>
+              </div>
+              <a
+                href={STUDIO_URL}
+                target="_blank"
+                rel="noopener"
+                className={`${buttons.primary} ${buttons.large} inline-flex items-center justify-center w-full lg:w-auto lg:shrink-0`}
+              >
+                {P.cta.button}
+              </a>
+            </div>
           </>
         ) : (
           <div className="grid gap-6 lg:grid-cols-[2fr_1fr] lg:items-stretch">

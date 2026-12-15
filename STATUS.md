@@ -1,8 +1,8 @@
 # Status
 
-Stage 02, substep **2.2 The plan block** — done, committed.
+Stage 02, substep **2.3 The CTA under the plan** — done, committed.
 
-Next: stage 02, substep 2.3 (the CTA under the plan) — new conversation.
+Next: the retrospective of stage 02 — new conversation.
 
 Open after 1.6, on the user: the Vercel import (GitHub → Vercel) and the public-URL smoke check (start →
 questionnaire → result → AI plan → share, and a Telegram preview of a `/r` link).

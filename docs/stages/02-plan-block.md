@@ -129,7 +129,7 @@ the ready-to-client message: the prompt asks for the summary and three actions o
     accepts a body without `message` and the route returns no `message` to the client.
   - Scenario: failure — the error message and "Повторить" appear and the retry sends a second request; a 402 opens
     the own-key panel, keeps the button disabled without a key and hides "Скрыть".
-- [ ] **2.3 CTA under the plan** — `AiPlan.tsx`, `copy.ts`, `tips.ts`, tests `AiPlan.test.tsx`.
+- [x] **2.3 CTA under the plan** — `AiPlan.tsx`, `copy.ts`, `tips.ts`, tests `AiPlan.test.tsx`.
   - Scenario: no CTA in the idle, loading or error state.
   - Scenario: after success the CTA renders the kicker, title, text and the link to `https://svpanov.ru/` with
     `target="_blank"` and `rel="noopener"`; it is the last block of the plan card before the share strip.
@@ -186,3 +186,7 @@ the ready-to-client message: the prompt asks for the summary and three actions o
   once, `ui.ts` keeps class strings shared by several components.
 - decided: the kicker paragraph stays duplicated (idle pitch and success head) — the frozen test finds it inside
   `plan-pitch`, and the success head needs it in one column.
+- decided: the CTA title is an `h3`, not the mockup's `h2` — the card keeps one `h2` (the plan title), and the CTA
+  reads as a sub-block; the mockup's semantic level is not part of the spec.
+- decided: the CTA panel is filled flat with `bg-primary/10` as the spec names it, not with the mockup's gradient —
+  the gradient would need arbitrary values the project does not use.
